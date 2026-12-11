@@ -225,8 +225,12 @@ std::string PatternStore::from_text(int slot, const std::string &text) {
   int n = b64_decode(data, buf, sizeof(buf));
   if (n < 0)
     return "not base64";
-  if (n != (int) PACKED_BYTES)
-    return str_sprintf("expected %u bytes, got %d", (unsigned) PACKED_BYTES, n);
+  if (n != (int) PACKED_BYTES) {
+    // str_sprintf() was removed from ESPHome (2026.11)
+    char msg[48];
+    snprintf(msg, sizeof(msg), "expected %u bytes, got %d", (unsigned) PACKED_BYTES, n);
+    return msg;
+  }
 
   this->set_name(slot, name.c_str());
   for (int i = 0; i < PATTERN_CLOCKS; i++) {
